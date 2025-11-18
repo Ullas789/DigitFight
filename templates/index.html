@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigitFight - Real-time Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 3em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .game-section {
+            margin: 25px 0;
+            padding: 30px;
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .game-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            margin: 10px;
+            width: 250px;
+            max-width: 90%;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        input[type="text"]:hover {
+            border-color: #a8b3f0;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .success {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .rules {
+            text-align: left;
+            background: linear-gradient(135deg, #f1f2f6, #ddd6fe);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .rules h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+        }
+
+        .rules h3::before {
+            content: "🎯";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .rules ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules li {
+            margin: 10px 0;
+            padding: 8px 0;
+            color: #34495e;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .rules li::before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+            top: 8px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            input[type="text"] {
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+
+        .session-code {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-icon">🔢</div>
+        <h1>DigitFight</h1>
+        <p class="subtitle">Real-time multiplayer number guessing battle</p>
+        
+        <div class="rules">
+            <h3>How to Play</h3>
+            <ul>
+                <li>Create a game or join with a session code</li>
+                <li>Choose a 4-digit number with unique digits</li>
+                <li>Take turns guessing your opponent's number</li>
+                <li>Get feedback: correct digits vs correct positions</li>
+                <li>First to guess the exact number wins!</li>
+            </ul>
+        </div>
+
+        <div class="game-section">
+            <h2>🎮 Create New Game</h2>
+            <input type="text" id="player1Name" placeholder="Enter your name" maxlength="20">
+            <br>
+            <button class="btn" onclick="createGame()">Create Game</button>
+        </div>
+
+        <div class="game-section">
+            <h2>🚀 Join Existing Game</h2>
+            <input type="text" id="player2Name" placeholder="Enter your name" maxlength="20">
+            <br>
+            <input type="text" id="sessionCode" placeholder="Enter session code" maxlength="8" style="text-transform: uppercase">
+            <br>
+            <button class="btn" onclick="joinGame()">Join Game</button>
+        </div>
+
+        <div id="messages"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        function showMessage(message, type = 'info') {
+            const messagesDiv = document.getElementById('messages');
+            const messageClass = type === 'error' ? 'error' : type === 'success' ? 'success' : '';
+            messagesDiv.innerHTML = `<div class="${messageClass}">${message}</div>`;
+        }
+
+        function createGame() {
+            const playerName = document.getElementById('player1Name').value.trim();
+            if (!playerName) {
+                showMessage('Please enter your name', 'error');
+                return;
+            }
+
+            socket.emit('create_game', { player_name: playerName });
+            showMessage('Creating game...', 'info');
+        }
+
+        function joinGame() {
+            const playerName = document.getElementById('player2Name').value.trim();
+            const sessionCode = document.getElementById('sessionCode').value.trim().toUpperCase();
+            
+            if (!playerName) {
+                showMessage('Please enter your name', 'error');
+                return;
+            }
+            
+            if (!sessionCode || sessionCode.length !== 8) {
+                showMessage('Please enter a valid 8-character session code', 'error');
+                return;
+            }
+
+            socket.emit('join_game', { 
+                player_name: playerName, 
+                session_id: sessionCode 
+            });
+            showMessage('Joining game...', 'info');
+        }
+
+        // Socket event handlers
+        socket.on('game_created', function(data) {
+            showMessage(`Game created! Session code: ${data.session_id}`, 'success');
+            setTimeout(() => {
+                window.location.href = `/game/${data.session_id}/${data.player_id}`;
+            }, 1000);
+        });
+
+        socket.on('game_joined', function(data) {
+            showMessage('Successfully joined game!', 'success');
+            setTimeout(() => {
+                window.location.href = `/game/${data.session_id}/${data.player_id}`;
+            }, 1000);
+        });
+
+        socket.on('error', function(data) {
+            showMessage(data.message, 'error');
+        });
+
+        // Auto-uppercase session code input
+        document.getElementById('sessionCode').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+</body>
+</html>
